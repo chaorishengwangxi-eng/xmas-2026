@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>灯火跨海 · 2026 圣诞</title>
+<meta name="description" content="隔着半个地球过圣诞：调谐跨洋航线、弹奏光追水晶球八音盒、定格雪暴明信片、传灯接力给下一站。" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <canvas id="dust"></canvas>
+
+  <!-- 极简启幕屏 -->
+  <div id="gate" role="button" tabindex="0" aria-label="轻触启幕">
+    <div class="gate-inner">
+      <div class="gate-eyebrow" id="gateEyebrow">2026 · ACROSS THE OCEAN</div>
+      <h1 class="gate-title">灯火跨海</h1>
+      <p class="gate-line" id="gateLine">时差把夜色拉长，而我们还在看同一片雪。</p>
+      <span class="gate-cta">轻触启幕 · 开启声音与航线</span>
+    </div>
+  </div>
+
+  <!-- 极简无框顶栏 -->
+  <header class="hdr">
+    <span class="hdr-brand">灯火跨海 <small>2026</small></span>
+    <nav class="hdr-nav">
+      <button class="hdr-btn" id="openSearchBtn" type="button">找你的话</button>
+      <button class="hdr-btn" id="audioBtn" type="button" aria-label="音乐开关">
+        <span class="eq"><i></i><i></i><i></i></span>
+        <span id="audioLbl">声音</span>
+      </button>
+      <a class="hdr-btn" href="./assets/Christmas_2026_12s_Moment.mp4" download="Christmas_2026_12s_Moment.mp4">12s 短片</a>
+    </nav>
+  </header>
+
+  <!-- 右侧细线章节刻度 -->
+  <aside class="rail" id="rail" aria-label="章节导航">
+    <button data-goto="0" class="active" aria-label="第一幕 跨洋航线"><i></i><span>01</span></button>
+    <button data-goto="1" aria-label="第二幕 掌中冬夜"><i></i><span>02</span></button>
+    <button data-goto="2" aria-label="第三幕 彼岸传灯"><i></i><span>03</span></button>
+    <button data-goto="3" aria-label="第四幕 见字如面"><i></i><span>04</span></button>
+  </aside>
+
+  <main class="deck" id="deck">
+
+    <!-- 第 1 幕：跨洋灯火 + 航线风切变调谐（第一口 30 秒互动反馈） -->
+    <section class="act active" data-act="0">
+      <div class="media-wrap" data-parallax="14">
+        <video class="media-bg" autoplay loop muted playsinline preload="auto" poster="./assets/s1_ocean_1080p.jpg">
+          <source src="./assets/s1_ocean_loop.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="scrim scrim-hero"></div>
+      <!-- 航线声呐 Canvas（光弧调谐 + 远岸灯塔共鸣涟漪） -->
+      <canvas id="arcCanvas" class="fx-layer"></canvas>
+
+      <div class="act-content act-center">
+        <div class="kicker">ACT I · <span id="bjTime">UTC+8</span> · <span id="tuneStatus">校准跨洋航向</span></div>
+        <h2 class="display">你刚亮起晨光，<br />我还在等同一颗星。</h2>
+        <p class="subcopy" id="act1Sub">轻拖下方刻度，将偏航的光弧送入顺风走廊，听对岸灯塔回响。</p>
+
+        <!-- 极简金线风切变调谐滑轨 -->
+        <div class="tuner-wrap" id="tunerWrap">
+          <div class="tuner-track">
+            <div class="tuner-zone" id="tunerZone"></div>
+            <input type="range" id="tunerRange" min="0" max="100" value="18" aria-label="校准航线进入顺风走廊" />
+          </div>
+          <div class="tuner-meta">
+            <span>风偏角 <b id="driftDeg">+18°</b></span>
+            <span id="signalPct">共鸣 12%</span>
+          </div>
+        </div>
+
+        <div class="scroll-cue" data-next="1">向下轻滑 · 入画 <span>↓</span></div>
+      </div>
+    </section>
+
+    <!-- 第 2 幕：掌中冬夜（Blender 5.2 Cycles 透明光追水晶球 + 400 雪花物理暴雪 + 容错八音盒 + 定格 1080x1350 明信片） -->
+    <section class="act" data-act="1">
+      <div class="media-wrap media-bokeh" data-parallax="12">
+        <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s2_snowglobe_1080p.jpg">
+          <source src="./assets/s2_snowglobe_loop.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="scrim scrim-bottom"></div>
+
+      <!-- Blender 5.2 Cycles 真光追 ±32° 水晶球 + 球内物理雪暴 Canvas 夹层 -->
+      <div class="globe-3d-stage" id="globeStage" aria-label="拖动旋转 Blender 光追水晶球并拨响八音盒">
+        <div class="globe-visual">
+          <img id="globeFrame" src="./assets/globe_arc/g_12.webp" alt="2026 跨海胡桃木黄铜圣诞水晶球" draggable="false" />
+          <!-- 裁剪在圆球玻璃内部的 400 颗物理金色雪暴 -->
+          <canvas id="globeSnowCanvas"></canvas>
+          <!-- 自定义铭牌刻字叠层（点按修改） -->
+          <div class="plaque-live" id="plaqueLive" title="点击修改铭牌刻字">2026 · 跨海</div>
+        </div>
+        <div class="globe-drag-hint" id="musicBoxHint">← 拖动旋球奏乐 · 进度 <b id="comboNum">0</b> / 8 →</div>
+      </div>
+
+      <div class="act-content act-bottom-left">
+        <div class="kicker">ACT II · 掌中冬夜 · BLENDER CYCLES</div>
+        <h2 class="headline">把整座冬天，收进掌心。</h2>
+        <p class="subcopy">拖动旋球拨响容错八音盒，连奏 8 音点亮烟花雨；也可甩雪定格明信片。</p>
+
+        <!-- 极简 7 键星光八音盒（键盘 A-J 也能弹！） -->
+        <div class="chime-keys" id="chimeKeys" aria-label="冬夜水晶八音盒琴键">
+          <button data-note="0" type="button">1</button>
+          <button data-note="1" type="button">2</button>
+          <button data-note="2" type="button">3</button>
+          <button data-note="3" type="button">4</button>
+          <button data-note="4" type="button">5</button>
+          <button data-note="5" type="button">6</button>
+          <button data-note="6" type="button">7</button>
+        </div>
+
+        <div class="inline-links">
+          <button class="text-link" id="shakeBtn" type="button">甩出金雪暴</button>
+          <button class="text-link" id="plaqueBtn" type="button">改铭牌刻字</button>
+          <button class="text-link" id="freezeBtn" type="button">定格明信片 PNG</button>
+          <button class="text-link" data-next="2" type="button">去往下一幕 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 3 幕：彼岸万家（点 4 盏暖窗 + 盲盒航线漂流瓶/长按校准传灯接力） -->
+    <section class="act" data-act="2">
+      <div class="media-wrap" data-parallax="16">
+        <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s3_homecity_1080p.jpg">
+          <source src="./assets/s3_homecity_loop.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="scrim scrim-soft"></div>
+      <canvas id="lanternCanvas" class="fx-layer"></canvas>
+
+      <div class="hotspots" aria-label="点亮四盏暖灯">
+        <button class="lamp-spot" style="left:16%;top:62%;" data-idx="0" aria-label="街角暖窗"><i></i></button>
+        <button class="lamp-spot" style="left:33%;top:57%;" data-idx="1" aria-label="沿江灯带"><i></i></button>
+        <button class="lamp-spot" style="left:43%;top:80%;" data-idx="2" aria-label="公园灯树"><i></i></button>
+        <button class="lamp-spot" style="left:70%;top:22%;" data-idx="3" aria-label="天际烟花"><i></i></button>
+      </div>
+
+      <!-- 接力来自上一站的漂流瓶提示（若有 ?leg= 参数） -->
+      <div class="relay-pill" id="relayBanner"></div>
+
+      <div class="act-content act-bottom-center">
+        <div class="kicker">ACT III · 彼岸传灯 · 已点亮 <span id="litCount">0</span> / 4 · 第 <span id="legNum">1</span> 站</div>
+        <div class="blessing-line" id="blessingLine">轻点画面里闪烁的暖光，或长按下方把一盏灯传给下一站。</div>
+        <div class="blessing-sub-actions">
+          <button class="text-link" id="moreBlessBtn" type="button">换一句朋友祝福</button>
+        </div>
+        <div class="wish-line">
+          <input id="wishInput" type="text" maxlength="22" placeholder="留一句给下一站的悄悄话（可匿名）" />
+          <button id="holdLaunchBtn" type="button" class="hold-btn">
+            <span class="hold-fill" id="holdFill"></span>
+            <span id="holdLbl">长按传灯</span>
+          </button>
+        </div>
+        <div class="relay-actions">
+          <button class="text-link" id="copyRelayBtn" type="button" style="display:none;">复制下一站接力链接</button>
+          <button class="text-link" data-next="3" type="button">拆开最后的信笺 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 幕：见字如面（Blender 火漆翻盖启封 + 双重曝光签名 + 2027 新年好运日签海报 PNG） -->
+    <section class="act" data-act="3">
+      <div class="media-wrap" data-parallax="10">
+        <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s4_letterdesk_1080p.jpg">
+          <source src="./assets/s4_letterdesk_loop.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <div class="scrim scrim-letter"></div>
+
+      <div class="env-3d-stage" id="envStage" role="button" tabindex="0" aria-label="点击火漆信封启封">
+        <img id="envFrame" src="./assets/env_open/e_00.webp" alt="午夜蓝棉纸金箔火漆信封" draggable="false" />
+        <div class="env-3d-hint" id="envHint">点击火漆 · 启封这封慢信</div>
+      </div>
+
+      <div class="act-content act-letter">
+        <div class="kicker" id="letterMeta">ACT IV · 见字如面 · 2026.12.25</div>
+        <h2 class="letter-title" id="letterTitle">隔着半个地球，给你寄一盏灯</h2>
+
+        <div id="sealedState">
+          <p class="subcopy" style="margin-bottom:22px;">不用回长消息，忙完手头的事，挑个安静的夜晚拆开就行。</p>
+          <button class="wax-cta" id="openLetterBtn" type="button">轻触启封</button>
+        </div>
+
+        <div id="openedState" class="letter-opened">
+          <div class="letter-prose" id="letterProse"></div>
+
+          <div class="sig-row" id="sigRow">
+            <span class="sig-main">朝日胜往夕 × Antigravity</span>
+            <button class="sig-btn" id="creditsBtn" type="button">联合署名 · 4人</button>
+          </div>
+          <div class="credits" id="creditsBox"></div>
+
+          <div class="final-links">
+            <button class="text-link" id="openSearchBtn2" type="button">搜名字看真心话</button>
+            <button class="text-link" id="drawSignBtn" type="button">抽 2027 好运日签</button>
+            <button class="text-link" id="copyCaptionBtn" type="button">复制朋友圈配文</button>
+            <button class="text-link" id="wpBtn" type="button">4K 壁纸</button>
+          </div>
+          <div class="wp-drawer" id="wpDrawer">
+            <a href="./assets/s1_ocean_4K_3840x2160.png" download="01_跨洋灯火_4K.png">01 跨洋灯火</a>
+            <a href="./assets/s2_snowglobe_4K_3840x2160.png" download="02_掌中冬夜_4K.png">02 掌中冬夜</a>
+            <a href="./assets/s3_homecity_4K_3840x2160.png" download="03_彼岸万家_4K.png">03 彼岸万家</a>
+            <a href="./assets/s4_letterdesk_4K_3840x2160.png" download="04_见字如面_4K.png">04 见字如面</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 2027 新年好运日签翻牌弹层（可一键导出竖屏海报 PNG） -->
+  <div class="sign-modal" id="signModal">
+    <div class="sign-card">
+      <button class="sign-close" id="signClose" type="button" aria-label="关闭">×</button>
+      <div class="sign-date">2027 · 新年好运日签</div>
+      <div class="sign-badge" id="signKeyword">顺 风</div>
+      <div class="sign-quote" id="signQuote">愿你今年少一点硬扛，多一点顺手。</div>
+      <div class="sign-meta" id="signMeta">编号 #01 · 朝日胜往夕 × Antigravity</div>
+      <div class="sign-actions">
+        <button class="wax-cta" id="saveSignPng" type="button" style="padding:10px 24px;font-size:12.5px;">保存日签海报 PNG</button>
+        <button class="text-link" id="redrawSign" type="button">再抽一支</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 专属真心话搜索弹层（只有输入自己名字才能看到对应那段话） -->
+  <div class="sign-modal" id="searchModal">
+    <div class="sign-card search-card">
+      <button class="sign-close" id="searchClose" type="button" aria-label="关闭">×</button>
+      <div class="sign-date">PRIVATE NOTE · 藏在雪夜里的真心话</div>
+      <div class="search-title">输入你的名字</div>
+      <p class="search-sub">有些话没发在朋友圈，只单独留给了你。</p>
+      <form class="search-form" id="secretSearchForm">
+        <input id="secretNameInput" type="text" maxlength="16" placeholder="输入你的名字试试" autocomplete="off" />
+        <button class="wax-cta" type="submit" style="padding:9px 22px;font-size:12.5px;">查找</button>
+      </form>
+      <div class="secret-result" id="secretResult"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./friends_notes_enc.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+blender_out/
+*.py
+friends_notes.js
+_reel_tmp/
+_reel_qa/
+_qa/
+.DS_Store
+Thumbs.db
