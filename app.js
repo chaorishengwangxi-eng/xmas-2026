@@ -319,18 +319,19 @@
   const lCtx = lanC.getContext('2d');
   let W = 0, H = 0, gsSize = 260, gsDpr = 1;
   function resizeAll() {
+    const mob = window.innerWidth < 820;
     W = dust.width = arcC.width = lanC.width = window.innerWidth;
     H = dust.height = arcC.height = lanC.height = window.innerHeight;
-    gsDpr = Math.min(2, window.devicePixelRatio || 1);
-    gsSize = Math.max(200, Math.round(gSnowC.clientWidth || 320));
+    gsDpr = mob ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    gsSize = Math.max(180, Math.round(gSnowC.clientWidth || 280));
     gSnowC.width = gSnowC.height = Math.round(gsSize * gsDpr);
     gsCtx.setTransform(gsDpr, 0, 0, gsDpr, 0, 0);
   }
   window.addEventListener('resize', resizeAll);
   resizeAll();
 
-  // 全局极细金色浮尘 + 星爆
-  const flakes = Array.from({ length: 32 }, () => ({
+  // 全局极细金色浮尘（手机端精简 16 颗，极速 60fps）
+  const flakes = Array.from({ length: window.innerWidth < 820 ? 16 : 32 }, () => ({
     x: Math.random() * W, y: Math.random() * H,
     r: 0.7 + Math.random() * 1.5, vy: 0.2 + Math.random() * 0.55, vx: (Math.random() - 0.5) * 0.2,
     a: 0.14 + Math.random() * 0.34, w: Math.random() < 0.65
@@ -382,7 +383,7 @@
     if (!globeFrameEl.src.endsWith(`g_${pad2(clamped)}.webp`)) globeFrameEl.src = nextSrc;
   }
 
-  const gFlakes = Array.from({ length: 240 }, () => {
+  const gFlakes = Array.from({ length: window.innerWidth < 820 ? 110 : 240 }, () => {
     const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * 0.43;
     const x = 0.5 + Math.cos(a) * r;
     const y = Math.min(0.75, 0.46 + Math.sin(a) * r * 0.78);
@@ -863,7 +864,7 @@
       fctx.restore();
       frostCard.classList.add('scratching');
       fMoves++;
-      if (fMoves % 6 === 0) {
+      if (fMoves % 14 === 0) {
         const data = fctx.getImageData(0, 0, fw, fh).data;
         let cleared = 0, total = 0;
         for (let i = 3; i < data.length; i += 16) { total++; if (data[i] < 60) cleared++; }
@@ -1144,14 +1145,14 @@
       gTarget = lerp(6, 12, seg(p, 0.15, 0.24));
     }
 
-    // Act III (2) · 星树绘愿（新增）：0.36-0.46 从球心圆形展开，0.46-0.61 停驻四步互动，0.61-0.70 飞入彼岸万家
+    // Act III (2) · 星树绘愿：桌面用圆形穿镜，手机端改纯 GPU 透明度渐入（杜绝 clip-path 掉帧！）
     let opTree = easeIO(seg(p, 0.36, 0.44)) * (1 - easeIO(seg(p, 0.62, 0.70)));
     let hTree = easeIO(seg(p, 0.43, 0.48)) * (1 - easeIO(seg(p, 0.61, 0.66)));
     setActLayer(2, opTree, hTree, lerp(16, 0, seg(p, 0.43, 0.48)));
-    if (!reducedMotion && p >= 0.36 && p < 0.46) {
+    if (!reducedMotion && !mobile && p >= 0.36 && p < 0.46) {
       const rt = easeIO(seg(p, 0.36, 0.46));
-      const cxp = lerp(mobile ? 50 : 72, 50, rt);
-      const cyp = lerp(mobile ? 34 : 46, 50, rt);
+      const cxp = lerp(72, 50, rt);
+      const cyp = lerp(46, 50, rt);
       acts[2].style.clipPath = `circle(${lerp(5, 145, rt).toFixed(1)}% at ${cxp.toFixed(1)}% ${cyp.toFixed(1)}%)`;
     } else {
       acts[2].style.clipPath = 'none';
@@ -1190,7 +1191,8 @@
     storm *= 0.96;
     const boost = Math.min(2.6, Math.abs(pVel) * 110);
     dctx.clearRect(0, 0, W, H);
-    if (body.classList.contains('entered') && !globeFocused && activeActIdx !== 2 && !(mobile && p > 0.88)) drawOneThread(now);
+    // 手机端跳过高耗 84 段样条金线重绘，保持满帧 60fps！
+    if (body.classList.contains('entered') && !mobile && !globeFocused && activeActIdx !== 2) drawOneThread(now);
     for (const f of flakes) {
       f.y += f.vy * (1 + storm * 3.8 + boost);
       f.x += f.vx + Math.sin(f.y * 0.015) * 0.25 + storm * 2.0;

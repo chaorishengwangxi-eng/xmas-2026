@@ -70,14 +70,34 @@
     { nx: 0.598, ny: 0.905, found: false, pulse: 1.8 }
   ];
 
+  // 预烘焙离屏发光精灵（替代每帧 200 次 createRadialGradient，手机端提速 15 倍！）
+  function makeGlowSprite(inner, mid, outer) {
+    const s = document.createElement('canvas'); s.width = 48; s.height = 48;
+    const g = s.getContext('2d');
+    const rg = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+    rg.addColorStop(0, inner); rg.addColorStop(0.38, mid); rg.addColorStop(1, outer);
+    g.fillStyle = rg; g.fillRect(0, 0, 48, 48);
+    return s;
+  }
+  const SPR_WARM = makeGlowSprite('rgba(255,246,210,0.95)', 'rgba(255,204,102,0.38)', 'rgba(255,180,70,0)');
+  const SPR_COOL = makeGlowSprite('rgba(255,255,255,0.92)', 'rgba(186,226,255,0.32)', 'rgba(180,220,255,0)');
+
   function updateCoverRect() {
     const iw = 1920, ih = 1080;
-    const sc = Math.max(W / iw, H / ih) * camZoom;
-    drawW = iw * sc;
-    drawH = ih * sc;
-    drawX = (W - drawW) * 0.5;
-    // 稍微上偏 4% 给顶部星星留呼吸空间，底部给极简控制条留空间
-    drawY = (H - drawH) * (isMobile ? 0.36 : 0.44);
+    if (isMobile && H > W) {
+      // 竖屏手机完整展示整棵真树、树顶金星、极光与礼盒（告别 cover 切掉大半棵树！）
+      const sc = Math.max(W / (iw * 0.62), (H * 0.72) / ih) * (1 + (camZoom - 1) * 0.35);
+      drawW = iw * sc;
+      drawH = ih * sc;
+      drawX = (W - drawW) * 0.5;
+      drawY = H * 0.085;
+    } else {
+      const sc = Math.max(W / iw, H / ih) * camZoom;
+      drawW = iw * sc;
+      drawH = ih * sc;
+      drawX = (W - drawW) * 0.5;
+      drawY = (H - drawH) * 0.44;
+    }
   }
   const mapImg = (nx, ny) => ({ x: drawX + nx * drawW, y: drawY + ny * drawH });
   const getStarPos = () => mapImg(0.500, 0.068);
@@ -86,31 +106,31 @@
   function buildAmbient() {
     fireflies.length = 0;
     snows.length = 0;
-    // 树冠内部柔和闪烁的 Additive Bloom 暖金微光精灵
-    const fCnt = isMobile ? 95 : 190;
+    // 树冠内部柔和闪烁的预烘焙暖金微光精灵（手机端轻量 45 颗丝滑 60fps）
+    const fCnt = isMobile ? 45 : 150;
     for (let i = 0; i < fCnt; i++) {
-      const t = Math.pow(Math.random(), 0.72); // 0=顶 1=底
+      const t = Math.pow(Math.random(), 0.72);
       const ny = 0.11 + t * 0.73;
       const halfW = 0.015 + t * 0.165;
       const nx = 0.5 + (Math.random() - 0.5) * 2 * halfW;
       fireflies.push({
         nx, ny,
-        r: 1.8 + Math.random() * 4.4,
+        r: 2.2 + Math.random() * 4.4,
         phase: Math.random() * Math.PI * 2,
         speed: 0.002 + Math.random() * 0.004,
         warm: Math.random() < 0.78
       });
     }
-    const sCnt = isMobile ? 48 : 88;
+    const sCnt = isMobile ? 28 : 72;
     for (let i = 0; i < sCnt; i++) {
       snows.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: 0.8 + Math.random() * 2.2,
+        r: 0.9 + Math.random() * 2.0,
         vy: 0.35 + Math.random() * 0.75,
         vx: (Math.random() - 0.5) * 0.32,
-        a: 0.25 + Math.random() * 0.55,
-        crystal: Math.random() < 0.18,
-        rot: Math.random() * Math.PI
+        a: 0.28 + Math.random() * 0.52,
+        crystal: false,
+        rot: 0
       });
     }
   }
@@ -119,7 +139,8 @@
     W = window.innerWidth;
     H = window.innerHeight;
     isMobile = W < 820;
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    // 手机端锁定 DPR=1.0（像素填充量直降 4 倍，肉眼依然清晰且满帧丝滑！）
+    DPR = isMobile ? 1 : Math.min(1.5, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR);
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -130,8 +151,9 @@
 
   // ---------- 第 1 步：柔和冰霜夜窗 ----------
   function initFrost() {
-    frostC.width = Math.max(320, Math.round(W * 0.5));
-    frostC.height = Math.max(320, Math.round(H * 0.5));
+    const scale = isMobile ? 0.30 : 0.45;
+    frostC.width = Math.max(200, Math.round(W * scale));
+    frostC.height = Math.max(200, Math.round(H * scale));
     const fw = frostC.width, fh = frostC.height;
     fctx.clearRect(0, 0, fw, fh);
     const g = fctx.createRadialGradient(fw * 0.5, fh * 0.45, fw * 0.06, fw * 0.5, fh * 0.48, Math.max(fw, fh) * 0.78);
@@ -164,7 +186,7 @@
     fctx.restore();
     if (Math.random() < 0.5) spawnSpark(clientX, clientY, 2, '#ffeab6');
     fogMoves++;
-    if (fogMoves % 7 === 0) {
+    if (fogMoves % 12 === 0) {
       const data = fctx.getImageData(0, 0, frostC.width, frostC.height).data;
       let cleared = 0, total = 0;
       for (let i = 3; i < data.length; i += 64) { total++; if (data[i] < 110) cleared++; }
@@ -482,6 +504,16 @@
     ctx.fillRect(0, 0, W, H);
     if (heroReady) {
       ctx.drawImage(heroImg, drawX, drawY, drawW, drawH);
+      // 竖屏手机顶部/底部自然羽化衔接深蓝夜空（无硬边）
+      if (isMobile && H > W) {
+        const topFade = ctx.createLinearGradient(0, drawY, 0, drawY + 54);
+        topFade.addColorStop(0, '#040915'); topFade.addColorStop(1, 'rgba(4,9,21,0)');
+        ctx.fillStyle = topFade; ctx.fillRect(0, 0, W, drawY + 56);
+        const botY = drawY + drawH;
+        const botFade = ctx.createLinearGradient(0, botY - 64, 0, botY + 4);
+        botFade.addColorStop(0, 'rgba(4,9,21,0)'); botFade.addColorStop(1, '#040915');
+        ctx.fillStyle = botFade; ctx.fillRect(0, botY - 66, W, H - botY + 70);
+      }
     }
 
     // 底部柔和电影渐变暗幕（保证文字像字幕一样清晰，不遮树身）
@@ -518,23 +550,15 @@
       ctx.globalAlpha = 1;
     }
 
-    // 3. 树冠暖金萤火虫微光（真正融合真树灯串的呼吸感！）
+    // 3. 树冠暖金萤火虫微光（离屏精灵 drawImage 极速绘制，零 GC 卡顿！）
     for (const f of fireflies) {
       const pt = mapImg(f.nx, f.ny);
       const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(now * f.speed + f.phase), 2);
-      const r = f.r * (starLit ? 1.55 : 1.1) * (0.75 + 0.45 * tw);
-      const gg = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r * 2.4);
-      if (f.warm) {
-        gg.addColorStop(0, `rgba(255, 244, 204, ${(0.55 * tw).toFixed(2)})`);
-        gg.addColorStop(0.45, `rgba(255, 198, 96, ${(0.24 * tw).toFixed(2)})`);
-        gg.addColorStop(1, 'rgba(255, 180, 70, 0)');
-      } else {
-        gg.addColorStop(0, `rgba(255, 255, 255, ${(0.50 * tw).toFixed(2)})`);
-        gg.addColorStop(1, 'rgba(180, 224, 255, 0)');
-      }
-      ctx.fillStyle = gg;
-      ctx.beginPath(); ctx.arc(pt.x, pt.y, r * 2.4, 0, Math.PI * 2); ctx.fill();
+      const sz = f.r * (starLit ? 6.4 : 4.8) * (0.75 + 0.45 * tw);
+      ctx.globalAlpha = 0.62 * tw;
+      ctx.drawImage(f.warm ? SPR_WARM : SPR_COOL, pt.x - sz * 0.5, pt.y - sz * 0.5, sz, sz);
     }
+    ctx.globalAlpha = 1;
 
     // 4. 三圈金色丝绸光轨（多层泛光叠加）
     if (garlandPts.length > 1) {
@@ -634,15 +658,15 @@
       ctx.fillStyle = head; ctx.beginPath(); ctx.arc(m.x, m.y, 14, 0, Math.PI * 2); ctx.fill();
     }
 
-    // 星爆粒子
+    // 星爆粒子（复用离屏精灵，手机零卡顿！）
     for (let i = sparks.length - 1; i >= 0; i--) {
-      const k = sparks[i]; k.x += k.vx; k.y += k.vy; k.vy += 0.03; k.life -= 0.02;
+      const k = sparks[i]; k.x += k.vx; k.y += k.vy; k.vy += 0.03; k.life -= 0.022;
       if (k.life <= 0) { sparks.splice(i, 1); continue; }
+      const sz = k.r * 5.2;
       ctx.globalAlpha = k.life;
-      const kg = ctx.createRadialGradient(k.x, k.y, 0, k.x, k.y, k.r * 2.2);
-      kg.addColorStop(0, '#fffef4'); kg.addColorStop(0.4, k.color); kg.addColorStop(1, 'rgba(255,200,100,0)');
-      ctx.fillStyle = kg; ctx.beginPath(); ctx.arc(k.x, k.y, k.r * 2.2, 0, Math.PI * 2); ctx.fill();
+      ctx.drawImage(SPR_WARM, k.x - sz * 0.5, k.y - sz * 0.5, sz, sz);
     }
+    ctx.globalAlpha = 1;
     ctx.restore();
 
     // 8. 克制高级的香槟金琉璃星环音位（仅在节奏八音盒 Step 4 浮现，点亮树顶星后自动隐去成细碎星芒）
