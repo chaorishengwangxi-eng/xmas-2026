@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>灯火跨海 · 2026 圣诞</title>
 <meta name="description" content="隔着半个地球过圣诞：调谐跨洋航线、弹奏光追水晶球八音盒、定格雪暴明信片、传灯接力给下一站。" />
-<link rel="stylesheet" href="./styles.css" />
+<link rel="stylesheet" href="./styles.css?v=20261225h" />
 </head>
 <body>
   <div class="film-grain" aria-hidden="true"></div>
@@ -34,15 +34,19 @@
     </nav>
   </header>
 
-  <!-- 右侧细线章节刻度 -->
+  <!-- 右侧细线章节刻度（含连续进度金轨 · 5 幕） -->
   <aside class="rail" id="rail" aria-label="章节导航">
+    <span class="rail-track" aria-hidden="true"><i class="rail-prog" id="railProg"></i></span>
     <button data-goto="0" class="active" aria-label="第一幕 跨洋航线"><i></i><span>01</span></button>
     <button data-goto="1" aria-label="第二幕 掌中冬夜"><i></i><span>02</span></button>
-    <button data-goto="2" aria-label="第三幕 彼岸传灯"><i></i><span>03</span></button>
-    <button data-goto="3" aria-label="第四幕 见字如面"><i></i><span>04</span></button>
+    <button data-goto="2" aria-label="第三幕 星树绘愿"><i></i><span>03</span></button>
+    <button data-goto="3" aria-label="第四幕 彼岸传灯"><i></i><span>04</span></button>
+    <button data-goto="4" aria-label="第五幕 见字如面"><i></i><span>05</span></button>
   </aside>
 
   <main class="deck" id="deck">
+    <!-- Portal 3→4 琥珀窗光过曝桥 -->
+    <div class="light-bridge" id="lightBridge" aria-hidden="true"></div>
 
     <!-- 第 1 幕：跨洋灯火 + 航线风切变调谐（第一口 30 秒互动反馈） -->
     <section class="act active" data-act="0">
@@ -72,16 +76,27 @@
           </div>
         </div>
 
-        <div class="scroll-cue" data-next="1">向下轻滑 · 入画 <span>↓</span></div>
+        <div class="scroll-cue" data-next="1">连续向下轻滑 · 穿海入球 <span>↓</span></div>
+      </div>
+
+      <!-- 彩蛋 1：擦窗霜露刮刮卡（左下角极简冰霜玻璃片，划开露秘密） -->
+      <div class="frost-card" id="frostCard" aria-label="轻划擦开冰霜查看隐藏彩蛋">
+        <div class="frost-secret">
+          <span class="frost-star">✦</span>
+          <div class="frost-msg">
+            <b>明年见，一定平安。</b>
+            <small>雪窗微光 · 彩蛋已收集</small>
+          </div>
+        </div>
+        <canvas id="frostCanvas"></canvas>
+        <div class="frost-hint" id="frostHint">轻划擦开霜雾 · 找彩蛋</div>
       </div>
     </section>
 
-    <!-- 第 2 幕：掌中冬夜（Blender 5.2 Cycles 透明光追水晶球 + 400 雪花物理暴雪 + 容错八音盒 + 定格 1080x1350 明信片） -->
+    <!-- 第 2 幕：掌中冬夜（离线奶油散景底 × Blender 5.2 Cycles 透明光追水晶球） -->
     <section class="act" data-act="1">
       <div class="media-wrap media-bokeh" data-parallax="12">
-        <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s2_snowglobe_1080p.jpg">
-          <source src="./assets/s2_snowglobe_loop.mp4" type="video/mp4" />
-        </video>
+        <img class="media-bg" src="./assets/s2_snowglobe_bokeh.jpg" alt="" aria-hidden="true" />
       </div>
       <div class="scrim scrim-bottom"></div>
 
@@ -93,6 +108,14 @@
           <canvas id="globeSnowCanvas"></canvas>
           <!-- 自定义铭牌刻字叠层（点按修改） -->
           <div class="plaque-live" id="plaqueLive" title="点击修改铭牌刻字">2026 · 跨海</div>
+          <!-- 彩蛋 2：隐藏在圣诞树顶星上的长按光环（1 秒集齐星顶心愿） -->
+          <button class="tree-star-spot" id="treeStarSpot" type="button" aria-label="长按树顶星星触发隐藏彩蛋">
+            <svg viewBox="0 0 48 48" aria-hidden="true">
+              <circle class="ts-bg" cx="24" cy="24" r="19" />
+              <circle class="ts-ring" id="treeStarRing" cx="24" cy="24" r="19" />
+            </svg>
+            <i></i>
+          </button>
         </div>
         <div class="globe-drag-hint" id="musicBoxHint">← 拖动旋球奏乐 · 进度 <b id="comboNum">0</b> / 8 →</div>
       </div>
@@ -102,28 +125,58 @@
         <h2 class="headline">把整座冬天，收进掌心。</h2>
         <p class="subcopy">拖动旋球拨响容错八音盒，连奏 8 音点亮烟花雨；也可甩雪定格明信片。</p>
 
-        <!-- 极简 7 键星光八音盒（键盘 A-J 也能弹！） -->
+        <!-- 极简 8 音星光八音盒（Do Re Mi Fa Sol La Si Do'，键盘 A–K / 1–8 也能弹！） -->
         <div class="chime-keys" id="chimeKeys" aria-label="冬夜水晶八音盒琴键">
-          <button data-note="0" type="button">1</button>
-          <button data-note="1" type="button">2</button>
-          <button data-note="2" type="button">3</button>
-          <button data-note="3" type="button">4</button>
-          <button data-note="4" type="button">5</button>
-          <button data-note="5" type="button">6</button>
-          <button data-note="6" type="button">7</button>
+          <button data-note="0" type="button" aria-label="Do">1</button>
+          <button data-note="1" type="button" aria-label="Re">2</button>
+          <button data-note="2" type="button" aria-label="Mi">3</button>
+          <button data-note="3" type="button" aria-label="Fa">4</button>
+          <button data-note="4" type="button" aria-label="Sol">5</button>
+          <button data-note="5" type="button" aria-label="La">6</button>
+          <button data-note="6" type="button" aria-label="Si">7</button>
+          <button data-note="7" type="button" aria-label="高音Do">8</button>
         </div>
 
         <div class="inline-links">
+          <button class="text-link" id="focusGlobeBtn" type="button">放大把玩</button>
           <button class="text-link" id="shakeBtn" type="button">甩出金雪暴</button>
-          <button class="text-link" id="plaqueBtn" type="button">改铭牌刻字</button>
-          <button class="text-link" id="freezeBtn" type="button">定格明信片 PNG</button>
-          <button class="text-link" data-next="2" type="button">去往下一幕 →</button>
+          <button class="text-link" id="plaqueBtn" type="button">改铭牌</button>
+          <button class="text-link" id="freezeBtn" type="button">定格明信片</button>
+          <button class="text-link" data-next="2" type="button">下一幕 →</button>
         </div>
       </div>
     </section>
 
-    <!-- 第 3 幕：彼岸万家（点 4 盏暖窗 + 盲盒航线漂流瓶/长按校准传灯接力） -->
-    <section class="act" data-act="2">
+    <!-- 第 3 幕（新增）：星树绘愿 · 四步粒子圣诞树（擦雾→画光轨3圈→捕流星/摇积雪→节奏八音盒+点亮树顶星） -->
+    <section class="act act-tree" data-act="2">
+      <div class="tree-stage" id="treeStage" aria-label="粒子圣诞树四步互动">
+        <canvas id="treeCanvas"></canvas>
+        <canvas id="treeFrostCanvas"></canvas>
+        <!-- 隐藏彩蛋：点月亮 3 次召唤极光，22点后自动浮现 -->
+        <button class="tree-moon" id="treeMoonBtn" type="button" aria-label="月亮">
+          <i></i>
+        </button>
+      </div>
+
+      <div class="act-content tree-hud">
+        <div class="tree-steps" id="treeSteps" aria-label="星树四步进度">
+          <span class="ts-chip active">① 擦雾</span>
+          <span class="ts-chip">② 绕树</span>
+          <span class="ts-chip">③ 星愿</span>
+          <span class="ts-chip">④ 奏星</span>
+        </div>
+        <div class="kicker" id="treeStatus">STEP 1 / 4 · 擦雾开场</div>
+        <p class="tree-sub" id="treeSub">用手指或鼠标轻划起雾的夜窗，擦散冰雾唤醒粒子圣诞树。</p>
+        <div class="tree-actions">
+          <button class="text-link" id="shakeTreeBtn" type="button" style="display:none;">摇落积雪找礼盒</button>
+          <button class="text-link" id="skipTreeStepBtn" type="button">跳过本步</button>
+          <button class="text-link" id="treeNextBtn" data-next="3" type="button" style="display:none;">穿过星光 · 彼岸传灯 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第 4 幕：彼岸万家（点 4 盏暖窗 + 盲盒航线漂流瓶/长按校准传灯接力） -->
+    <section class="act" data-act="3">
       <div class="media-wrap" data-parallax="16">
         <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s3_homecity_1080p.jpg">
           <source src="./assets/s3_homecity_loop.mp4" type="video/mp4" />
@@ -143,8 +196,8 @@
       <div class="relay-pill" id="relayBanner"></div>
 
       <div class="act-content act-bottom-center">
-        <div class="kicker">ACT III · 彼岸传灯 · 已点亮 <span id="litCount">0</span> / 4 · 第 <span id="legNum">1</span> 站</div>
-        <div class="blessing-line" id="blessingLine">轻点画面里闪烁的暖光，或长按下方把一盏灯传给下一站。</div>
+        <div class="kicker">ACT IV · 彼岸传灯 · 已点亮 <span id="litCount">0</span> / 4 · 第 <span id="legNum">1</span> 站</div>
+        <div class="blessing-line" id="blessingLine">轻点暖光，或长按把灯火传给下一站。</div>
         <div class="blessing-sub-actions">
           <button class="text-link" id="moreBlessBtn" type="button">换一句朋友祝福</button>
         </div>
@@ -157,13 +210,13 @@
         </div>
         <div class="relay-actions">
           <button class="text-link" id="copyRelayBtn" type="button" style="display:none;">复制下一站接力链接</button>
-          <button class="text-link" data-next="3" type="button">拆开最后的信笺 →</button>
+          <button class="text-link" data-next="4" type="button">拆开最后的信笺 →</button>
         </div>
       </div>
     </section>
 
-    <!-- 第 4 幕：见字如面（Blender 火漆翻盖启封 + 双重曝光签名 + 2027 新年好运日签海报 PNG） -->
-    <section class="act" data-act="3">
+    <!-- 第 5 幕：见字如面（Blender 火漆翻盖启封 + 双重曝光签名 + 2027 新年好运日签海报 PNG） -->
+    <section class="act" data-act="4">
       <div class="media-wrap" data-parallax="10">
         <video class="media-bg" autoplay loop muted playsinline preload="metadata" poster="./assets/s4_letterdesk_1080p.jpg">
           <source src="./assets/s4_letterdesk_loop.mp4" type="video/mp4" />
@@ -177,7 +230,7 @@
       </div>
 
       <div class="act-content act-letter">
-        <div class="kicker" id="letterMeta">ACT IV · 见字如面 · 2026.12.25</div>
+        <div class="kicker" id="letterMeta">ACT V · 见字如面 · 2026.12.25</div>
         <h2 class="letter-title" id="letterTitle">隔着半个地球，给你寄一盏灯</h2>
 
         <div id="sealedState">
@@ -193,6 +246,7 @@
             <button class="sig-btn" id="creditsBtn" type="button">联合署名 · 4人</button>
           </div>
           <div class="credits" id="creditsBox"></div>
+          <div class="letter-music-credit">Song: "Christmas" by Ikson · <a href="https://ikson.com" target="_blank" rel="noopener">ikson.com</a></div>
 
           <div class="final-links">
             <button class="text-link" id="openSearchBtn2" type="button">搜名字看真心话</button>
@@ -200,6 +254,11 @@
             <button class="text-link" id="copyCaptionBtn" type="button">复制朋友圈配文</button>
             <button class="text-link" id="wpBtn" type="button">4K 壁纸</button>
           </div>
+          <!-- 留住朋友的小彩蛋入口 -->
+          <button class="egg-banner" id="eggBanner" type="button">
+            <span class="egg-dot"></span>
+            <span class="egg-txt"><b>等等，别划走，还有彩蛋</b> — 试试看，万一就有你呢 →</span>
+          </button>
           <div class="wp-drawer" id="wpDrawer">
             <a href="./assets/s1_ocean_4K_3840x2160.png" download="01_跨洋灯火_4K.png">01 跨洋灯火</a>
             <a href="./assets/s2_snowglobe_4K_3840x2160.png" download="02_掌中冬夜_4K.png">02 掌中冬夜</a>
@@ -227,6 +286,30 @@
     </div>
   </div>
 
+  <!-- 独享放大把玩八音盒控制条（仅放大模式时淡入） -->
+  <div class="globe-focus-ui" id="globeFocusUi" aria-hidden="true">
+    <button class="focus-close" id="closeFocusGlobe" type="button">× 收起八音盒</button>
+    <div class="focus-bar">
+      <div class="focus-title">掌中八音盒 · 旋球或点 8 音奏乐（可弹《小星星》1155665）</div>
+      <div class="chime-keys focus-keys" id="focusChimeKeys">
+        <button data-note="0" type="button">1<small>Do</small></button>
+        <button data-note="1" type="button">2<small>Re</small></button>
+        <button data-note="2" type="button">3<small>Mi</small></button>
+        <button data-note="3" type="button">4<small>Fa</small></button>
+        <button data-note="4" type="button">5<small>Sol</small></button>
+        <button data-note="5" type="button">6<small>La</small></button>
+        <button data-note="6" type="button">7<small>Si</small></button>
+        <button data-note="7" type="button">8<small>Do'</small></button>
+      </div>
+      <div class="focus-actions">
+        <button class="text-link" id="focusZoomBtn" type="button">拉近看树</button>
+        <button class="text-link" id="focusShakeBtn" type="button">甩出金雪暴</button>
+        <button class="text-link" id="focusPlayBtn" type="button">背景音乐</button>
+        <button class="text-link" id="focusFreezeBtn" type="button">定格明信片 PNG</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 专属真心话搜索弹层（只有输入自己名字才能看到对应那段话） -->
   <div class="sign-modal" id="searchModal">
     <div class="sign-card search-card">
@@ -242,9 +325,39 @@
     </div>
   </div>
 
+  <!-- 彩蛋进度胶囊（集齐 1 个后才悄悄出现，集齐 2 个可领 2026 纪念证书） -->
+  <button class="egg-progress-pill" id="eggProgressPill" type="button" aria-label="查看已收集彩蛋与纪念证书">
+    <span>✦</span> <b id="eggProgressTxt">彩蛋 0 / 2</b>
+  </button>
+
+  <!-- 2026 跨海双彩蛋纪念证书弹层 -->
+  <div class="sign-modal" id="certModal">
+    <div class="sign-card cert-card">
+      <button class="sign-close" id="certClose" type="button" aria-label="关闭">×</button>
+      <div class="sign-date">SECRET CERTIFICATE · 2026 圣诞双彩蛋认证</div>
+      <div class="cert-title">跨海寻光人</div>
+      <div class="cert-seals">
+        <span class="cert-seal" id="sealFrost"><i>✦</i> 雪窗微光</span>
+        <span class="cert-seal" id="sealStar"><i>★</i> 星顶心愿</span>
+      </div>
+      <p class="cert-copy">你擦开了零点的冰霜，<br/>又按亮了圣诞树顶那颗最难发现的星。<br/>愿这一份小小的偏心，陪你安稳走过 2027。</p>
+      <div class="sign-meta" id="certMeta">第 1 站 · 朝日胜往夕 × Antigravity</div>
+      <div class="sign-actions">
+        <button class="wax-cta" id="saveCertPng" type="button" style="padding:10px 24px;font-size:12.5px;">保存纪念证书 PNG</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ikson 官方免费授权必留署名（页面可见处） -->
+  <div class="bgm-credit" aria-label="背景音乐署名">Song: "Christmas" by Ikson · <a href="https://ikson.com" target="_blank" rel="noopener">ikson.com</a></div>
+
+  <!-- 可选圣诞底乐槽：已放入 assets/bgm_christmas.mp3 并在 app.js 开启无缝循环淡入淡出 -->
+  <audio id="bgm" loop preload="metadata" playsinline></audio>
+
   <div class="toast" id="toast"></div>
 
-  <script src="./friends_notes_enc.js"></script>
-  <script src="./app.js"></script>
+  <script src="./friends_notes_enc.js?v=20261225b"></script>
+  <script src="./app.js?v=20261225h"></script>
+  <script src="./particle_tree.js?v=20261225j"></script>
 </body>
 </html>
